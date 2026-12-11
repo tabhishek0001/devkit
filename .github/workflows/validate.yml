@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Windows, X64]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,13 +22,18 @@ jobs:
       - name: Check production browser app contract
         run: node tests/browser-build-check.mjs
       - name: Check required files
+        shell: pwsh
         run: |
-          test -s index.html
-          test -s assets/css/style.css
-          test -s assets/js/app.js
-          test -s assets/favicon.svg
+          $required = @('index.html', 'assets/css/style.css', 'assets/js/app.js', 'assets/favicon.svg')
+          foreach ($file in $required) {
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or (Get-Item -LiteralPath $file).Length -le 0) {
+              throw "Required file is missing or empty: $file"
+            }
+          }
       - name: Check all tools are registered
+        shell: pwsh
         run: |
-          for tool in json base64 url jwt uuid hash timestamp regex html color; do
-            grep -q "$tool:" assets/js/app.js
-          done
+          $source = Get-Content assets/js/app.js -Raw
+          foreach ($tool in @('json', 'base64', 'url', 'jwt', 'uuid', 'hash', 'timestamp', 'regex', 'html', 'color')) {
+            if (-not $source.Contains($tool + ':')) { throw "Tool registration is missing: $tool" }
+          }
