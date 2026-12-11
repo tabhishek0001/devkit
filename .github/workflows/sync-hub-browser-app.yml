@@ -90,7 +90,8 @@ jobs:
             sync_policy = 'published-release-only'
             synchronized_at = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ')
           }
-          $sync | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $destination '.sync-manifest.json')
+          $json = $sync | ConvertTo-Json -Depth 5
+          [System.IO.File]::WriteAllText((Join-Path $destination '.sync-manifest.json'), $json, [System.Text.UTF8Encoding]::new($false))
 
       - name: Open reviewed Hub synchronization pull request
         uses: peter-evans/create-pull-request@v7
