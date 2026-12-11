@@ -18,7 +18,7 @@ for (const file of required) {
 const html = fs.readFileSync(path.join(root, 'browser/index.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'browser/assets/css/style.css'), 'utf8');
 if (!html.includes('href="assets/css/style.css"') || !html.includes('src="assets/js/app.js"')) throw new Error('Browser entry must load local assets.');
-if (/https?:\\/\\//i.test(css)) throw new Error('Browser CSS must not depend on external font or asset hosts.');
+if (css.includes('http://') || css.includes('https://')) throw new Error('Browser CSS must not depend on external font or asset hosts.');
 if (/<script[^>]+src=["']https?:/i.test(html)) throw new Error('Browser entry must not load remote scripts.');
 if (!html.includes('href="#top"')) throw new Error('Browser brand link must stay within the application.');
 console.log('PASS DevKit native browser build contract');
