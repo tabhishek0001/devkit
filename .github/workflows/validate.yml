@@ -16,7 +16,11 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: node --check assets/js/app.js
+        run: |
+          node --check assets/js/app.js
+          node --check browser/assets/js/app.js
+      - name: Check production browser app contract
+        run: node tests/browser-build-check.mjs
       - name: Check required files
         run: |
           test -s index.html
