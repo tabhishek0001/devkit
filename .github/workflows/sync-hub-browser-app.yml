@@ -1,0 +1,114 @@
+name: Sync DevKit browser app to Doc Sansar Hub
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: Existing stable release tag to synchronize
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hub-browser-sync-devkit
+  cancel-in-progress: false
+
+jobs:
+  sync-release:
+    name: Prepare reviewed Hub browser app snapshot
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: [self-hosted, Windows, X64]
+    steps:
+      - name: Resolve release tag
+        id: release
+        shell: pwsh
+        env:
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.tag_name }}
+        run: |
+          $tag = if ($env:EVENT_TAG) { $env:EVENT_TAG } else { $env:INPUT_TAG }
+          if ($tag -notmatch '^v?\d+\.\d+\.\d+$') { throw 'A stable semantic-version tag is required.' }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Checkout exact DevKit release
+        uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ steps.release.outputs.tag }}
+          path: devkit
+          persist-credentials: false
+
+      - name: Validate static browser application
+        shell: pwsh
+        working-directory: devkit
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          $expected = $env:RELEASE_TAG.TrimStart('v')
+          if ((Get-Content VERSION -Raw).Trim() -ne $expected) { throw 'VERSION does not match release tag.' }
+          node --check browser/assets/js/app.js
+          node tests/browser-build-check.mjs
+          if (Get-ChildItem -Force -Recurse | Where-Object { $_.FullName -match '\\(\.git|\.github|node_modules)\\' -or $_.Name -match '^\.env' }) {
+            throw 'Release contains excluded development or environment files.'
+          }
+          "source_sha=$((git rev-parse HEAD).Trim())" >> $env:GITHUB_OUTPUT
+
+      - name: Require Hub synchronization credential
+        shell: pwsh
+        env:
+          HUB_SYNC_TOKEN: ${{ secrets.HUB_SYNC_TOKEN }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:HUB_SYNC_TOKEN)) { throw 'Configure HUB_SYNC_TOKEN with Contents and Pull requests access to tabhishek0001/hub.' }
+
+      - name: Checkout Hub main
+        uses: actions/checkout@v4
+        with:
+          repository: tabhishek0001/hub
+          ref: main
+          token: ${{ secrets.HUB_SYNC_TOKEN }}
+          path: hub
+
+      - name: Copy immutable browser app snapshot
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+          SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
+        run: |
+          $destination = Join-Path $env:GITHUB_WORKSPACE 'hub/products/devkit'
+          New-Item -ItemType Directory -Force -Path $destination | Out-Null
+          & robocopy (Join-Path $env:GITHUB_WORKSPACE 'devkit') $destination /E /PURGE /XD .git .github node_modules /XF .env .env.local
+          if ($LASTEXITCODE -ge 8) { throw "robocopy failed with exit code $LASTEXITCODE" }
+          $sync = @{
+            product = 'devkit'
+            public_slug = 'devkit'
+            repository = 'tabhishek0001/devkit'
+            release_tag = $env:RELEASE_TAG
+            source_commit = $env:SOURCE_SHA
+            sync_policy = 'published-release-only'
+            synchronized_at = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ')
+          }
+          $sync | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $destination '.sync-manifest.json')
+
+      - name: Open reviewed Hub synchronization pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.HUB_SYNC_TOKEN }}
+          path: hub
+          branch: sync/devkit-${{ steps.release.outputs.tag }}
+          delete-branch: true
+          commit-message: "chore(products): sync DevKit ${{ steps.release.outputs.tag }}"
+          title: "Sync DevKit ${{ steps.release.outputs.tag }} native browser app"
+          body: |
+            ## Reviewed browser app snapshot
+
+            - Product: DevKit
+            - Source: https://github.com/tabhishek0001/devkit
+            - Release: ${{ steps.release.outputs.tag }}
+            - Source commit: ${{ steps.source.outputs.source_sha }}
+            - Destination: products/devkit/
+            - Delivery: same-domain authenticated static browser app
+
+            The snapshot contains a declarative .browser-app-manifest.json and static browser/ build. Hub validates the snapshot and rechecks customer entitlements for the app shell and every asset request. No product PHP or remote API is executed.
