@@ -10,6 +10,20 @@
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
+<script>
+(function () {
+  function removeEscapedLeadingBreaks() {
+    var body = document.body;
+    if (!body) return;
+    while (body.firstChild && body.firstChild.nodeType === 3 && /^(?:\\\\n\\s*)+$/.test(body.firstChild.nodeValue || '')) {
+      body.removeChild(body.firstChild);
+    }
+  }
+  removeEscapedLeadingBreaks();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', removeEscapedLeadingBreaks, { once: true });
+})();
+</script>
+
 <header class="topbar">
 <a class="brand" href="./"><span class="brand-icon">&lt;/&gt;</span><span>dev<span class="brand-accent">kit</span><small>TOOLS FOR BUILDERS</small></span></a>
 <div class="top-right"><span class="privacy"><i></i> Runs in your browser</span><button id="themeToggle" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">◐</button></div>
