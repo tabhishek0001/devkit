@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://www.docsansar.com/devkit/</loc></url>
+<url><loc>https://www.docsansar.com/devkit/json-formatter/</loc></url>
+<url><loc>https://www.docsansar.com/devkit/base64-encoder-decoder/</loc></url>
+<url><loc>https://www.docsansar.com/devkit/url-encoder-decoder/</loc></url>
+<url><loc>https://www.docsansar.com/devkit/jwt-decoder/</loc></url>
+<url><loc>https://www.docsansar.com/devkit/uuid-generator/</loc></url>
+<url><loc>https://www.docsansar.com/devkit/hash-generator/</loc></url>
+<url><loc>https://www.docsansar.com/devkit/timestamp-converter/</loc></url>
+<url><loc>https://www.docsansar.com/devkit/regex-tester/</loc></url>
+<url><loc>https://www.docsansar.com/devkit/html-entity-encoder-decoder/</loc></url>
+<url><loc>https://www.docsansar.com/devkit/color-converter/</loc></url>
+</urlset>
