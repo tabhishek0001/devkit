@@ -15,13 +15,12 @@
   function removeEscapedLeadingBreaks() {
     var body = document.body;
     if (!body) return;
-    while (body.firstChild && body.firstChild.nodeType === 3 && /^(?:\\\\n\\s*)+$/.test(body.firstChild.nodeValue || '')) {
+    while (body.firstChild && body.firstChild.nodeType === 3 && /^(?:\\n\s*)+$/.test(body.firstChild.nodeValue || '')) {
       body.removeChild(body.firstChild);
     }
   }
   removeEscapedLeadingBreaks();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', removeEscapedLeadingBreaks, { once: true });
-})();
 </script>
 
 <header class="topbar">
