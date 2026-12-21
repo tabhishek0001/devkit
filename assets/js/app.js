@@ -85,9 +85,9 @@ function color(){
  $('#colorConvert').onclick=convert;$('#colorPicker').oninput=()=>{$('#colorHex').value=$('#colorPicker').value;convert()};$('#colorCopy').onclick=()=>copyText($('#colorHex').value);convert();
 }
 async function copyText(value){if(!value){status('There is nothing to copy.','error');return}try{await navigator.clipboard.writeText(value);status('Copied to clipboard.','success')}catch(e){status('Clipboard access was blocked by the browser. Select and copy the result manually.','error')}}
-$('#toolNav').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;state.tool=b.dataset.tool;render();history.replaceState(null,'','#'+state.tool)});
+$('#toolNav').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;state.tool=b.dataset.tool;render();history.replaceState(null,'','?tool='+encodeURIComponent(state.tool)+'#'+state.tool)});
 $('#clearBtn').onclick=()=>render();
 $('#themeToggle').onclick=()=>{document.body.classList.toggle('dark');try{localStorage.setItem('devkit-theme',document.body.classList.contains('dark')?'dark':'light')}catch(e){}};
 try{if(localStorage.getItem('devkit-theme')==='dark')document.body.classList.add('dark')}catch(e){}
-$('#year').textContent=new Date().getFullYear();if(tools[location.hash.slice(1)])state.tool=location.hash.slice(1);render();
+$('#year').textContent=new Date().getFullYear();const requestedTool=new URLSearchParams(location.search).get('tool');if(tools[requestedTool])state.tool=requestedTool;else if(tools[location.hash.slice(1)])state.tool=location.hash.slice(1);render();
 })();
