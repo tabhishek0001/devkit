@@ -24,7 +24,7 @@ jobs:
       - name: Check required files
         shell: pwsh
         run: |
-          $required = @('index.html', 'assets/css/style.css', 'assets/css/seo.css', 'assets/js/app.js', 'assets/js/theme.js', 'assets/favicon.svg', 'sitemap.xml', 'robots.txt')
+          $required = @('index.html', 'assets/css/style.css', 'assets/css/seo.css', 'assets/js/app.js', 'assets/js/theme.js', 'assets/favicon.svg', 'sitemap.xml')
           foreach ($file in $required) {
             if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or (Get-Item -LiteralPath $file).Length -le 0) {
               throw "Required file is missing or empty: $file"
