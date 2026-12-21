@@ -43,3 +43,15 @@ body.dark .bottom-info>div:hover{border-color:#6258a5}
 }
 @media(max-width:360px){.seo-index-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.seo-index-grid a,.bottom-info>div{transition:none}.seo-index-grid a:hover,.bottom-info>div:hover{transform:none}}
+
+/* Keep tool actions and feedback comfortable at the end of the workspace */
+.workspace-foot{gap:12px;flex-wrap:wrap;min-height:39px}
+.workspace-foot>span{line-height:1.5}
+.link-btn{min-height:34px;padding:7px 10px;border-radius:8px}
+.link-btn:hover{background:var(--soft)}
+.status{scroll-margin-bottom:16px}
+@media(max-width:650px){
+ .workspace-foot{align-items:center;padding-top:11px}
+ .workspace-foot>span{max-width:calc(100% - 104px);font-size:9px}
+ .link-btn{flex:0 0 auto;font-size:10px}
+}
