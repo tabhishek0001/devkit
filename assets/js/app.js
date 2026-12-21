@@ -15,6 +15,7 @@ const tools={
  color:['CONVERSION','Color converter','Convert HEX, RGB and HSL color representations.']
 };
 const state={tool:'json'};
+const newline=String.fromCharCode(10);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status=(msg,type='')=>{const el=$('#status',root);if(el){el.className='status '+type;el.textContent=msg}};
 const field=(label,id,value='',type='text',hint='')=>'<div class="field"><label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+type+'" value="'+esc(value)+'" '+(type==='number'?'step="any"':'')+'>'+(hint?'<small>'+hint+'</small>':'')+'</div>';
@@ -52,7 +53,7 @@ function jwt(){
 }
 function uuid(){
  layout('<div class="tool-grid">'+field('Number of UUIDs','uuidCount','5','number','Generate between 1 and 100 identifiers.')+select('Format','uuidFormat',[['standard','Standard UUID v4'],['compact','Compact (no hyphens)']])+'</div>'+actions(btn('uuidGenerate','Generate UUIDs')+btn('uuidCopy','Copy all','secondary'))+out('uuidOutput'));
- const generate=()=>{const n=Math.max(1,Math.min(100,Math.floor(Number($('#uuidCount').value)||1))),compact=$('#uuidFormat').value==='compact';const values=Array.from({length:n},()=>{const id=crypto.randomUUID();return compact?id.replace(/-/g,''):id});$('#uuidOutput').textContent=values.join('\n');status(n+' UUID(s) generated.','success')};$('#uuidGenerate').onclick=generate;$('#uuidCopy').onclick=()=>copyText($('#uuidOutput').textContent);generate();
+ const generate=()=>{const n=Math.max(1,Math.min(100,Math.floor(Number($('#uuidCount').value)||1))),compact=$('#uuidFormat').value==='compact';const values=Array.from({length:n},()=>{const id=crypto.randomUUID();return compact?id.replace(/-/g,''):id});$('#uuidOutput').textContent=values.join(newline);status(n+' UUID(s) generated.','success')};$('#uuidGenerate').onclick=generate;$('#uuidCopy').onclick=()=>copyText($('#uuidOutput').textContent);generate();
 }
 async function digest(algorithm,text){const bytes=new TextEncoder().encode(text);const hash=await crypto.subtle.digest(algorithm,bytes);return [...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('')}
 function hash(){
@@ -68,7 +69,7 @@ function timestamp(){
 }
 function regex(){
  layout('<div class="tool-grid">'+field('Regular expression','regexPattern','\\b(dev|kit)\\b')+field('Flags','regexFlags','gi','text','Common flags: g, i, m, s, u')+'</div><div class="field" style="margin-top:14px">'+area('Test text','regexText','Build with DevKit. Ship your dev tools.')+'</div>'+actions(btn('regexRun','Test expression')+btn('regexClear','Clear matches','secondary'))+out('regexOutput')+'<p class="hint">Runs JavaScript regular expressions locally. Keep test input reasonably small; pathological patterns can be computationally expensive.</p>');
- $('#regexRun').onclick=()=>{try{const p=$('#regexPattern').value,f=$('#regexFlags').value,t=$('#regexText').value;if(p.length>500||t.length>50000)throw Error('Pattern limit is 500 characters and test text limit is 50,000 characters.');if(/[^dgimsuvy]/.test(f)||new Set(f).size!==f.length)throw Error('Invalid or duplicate regex flags.');const re=new RegExp(p,f.includes('g')?f:f+'g'),matches=[...t.matchAll(re)].slice(0,500);$('#regexOutput').textContent=matches.length?matches.map((m,i)=>(i+1)+'. "'+m[0]+'" at index '+m.index+(m.length>1?' · groups: '+m.slice(1).join(', '):'')).join('\n'):'No matches found.';status(matches.length+' match(es) found.','success')}catch(e){status('Regex error: '+e.message,'error')}};
+ $('#regexRun').onclick=()=>{try{const p=$('#regexPattern').value,f=$('#regexFlags').value,t=$('#regexText').value;if(p.length>500||t.length>50000)throw Error('Pattern limit is 500 characters and test text limit is 50,000 characters.');if(/[^dgimsuvy]/.test(f)||new Set(f).size!==f.length)throw Error('Invalid or duplicate regex flags.');const re=new RegExp(p,f.includes('g')?f:f+'g'),matches=[...t.matchAll(re)].slice(0,500);$('#regexOutput').textContent=matches.length?matches.map((m,i)=>(i+1)+'. "'+m[0]+'" at index '+m.index+(m.length>1?' · groups: '+m.slice(1).join(', '):'')).join(newline):'No matches found.';status(matches.length+' match(es) found.','success')}catch(e){status('Regex error: '+e.message,'error')}};
  $('#regexClear').onclick=()=>{$('#regexOutput').textContent='';status('')};
 }
 function html(){
@@ -85,7 +86,7 @@ function color(){
  $('#colorConvert').onclick=convert;$('#colorPicker').oninput=()=>{$('#colorHex').value=$('#colorPicker').value;convert()};$('#colorCopy').onclick=()=>copyText($('#colorHex').value);convert();
 }
 async function copyText(value){if(!value){status('There is nothing to copy.','error');return}try{await navigator.clipboard.writeText(value);status('Copied to clipboard.','success')}catch(e){status('Clipboard access was blocked by the browser. Select and copy the result manually.','error')}}
-$('#toolNav').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;state.tool=b.dataset.tool;render();history.replaceState(null,'','#'+state.tool)});
+$('#toolNav').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;state.tool=b.dataset.tool;render();if(window.history&&typeof window.history.replaceState==='function')window.history.replaceState(null,'','#'+state.tool)});
 $('#clearBtn').onclick=()=>render();
 $('#themeToggle').onclick=()=>{document.body.classList.toggle('dark');try{localStorage.setItem('devkit-theme',document.body.classList.contains('dark')?'dark':'light')}catch(e){}};
 try{if(localStorage.getItem('devkit-theme')==='dark')document.body.classList.add('dark')}catch(e){}
